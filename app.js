@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Estado de la aplicación
   let map;
   let activeTileLayer;
-  let currentMapStyle = 'illustrated'; // 'illustrated' o 'satellite'
+  let currentMapStyle = 'satellite'; // Siempre empieza en Satélite Real
   let placedMarkers = []; // Inicia 100% VACÍO, sin íconos previos
   let activeFilterCat = 'all';
   let placingMarkerType = null;
@@ -82,8 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Control de zoom
     L.control.zoom({ position: 'topleft' }).addTo(map);
 
-    // Cargar mapa base inicial
-    setMapStyle('illustrated');
+    // Cargar mapa base inicial: siempre Satélite Real
+    setMapStyle('satellite', true);
 
     // Manejo de zoom para evitar colisiones de etiquetas cuando se aleja el mapa
     updateZoomCompactMode();
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 2. Alternar entre Estilos y Temáticas de Mapa Base
-  function setMapStyle(style) {
+  function setMapStyle(style, silent = false) {
     if (!TILE_PROVIDERS[style]) return;
     currentMapStyle = style;
 
@@ -138,7 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
       satellite: 'Satélite Real de Alta Resolución 🛰️',
       topo: 'Topográfico & Relieve 🧭'
     };
-    showToast(`Fondo: ${styleNames[style] || style}`, '🗺️');
+    if (!silent) {
+      showToast(`Fondo: ${styleNames[style] || style}`, '🗺️');
+    }
   }
 
   // 3. Renderizar Inventario Vertical de Stickers Ilustrados
