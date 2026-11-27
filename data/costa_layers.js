@@ -1,4 +1,5 @@
-// Capas oficiales e ilustradas del Municipio de La Floresta (Canelones, Uruguay)
+// Capas y Balnearios de Canelones (Canelones entre arroyos: Río de la Plata y Río Santa Lucía)
+// Diseñado por NiCh
 // Faja Costera desde Arroyo Solís Chico a Arroyo Solís Grande hasta la Ruta Interbalnearia
 
 // Puntos detallados de la ribera costera
@@ -127,33 +128,65 @@ const arroyos_floresta = [
   }
 ];
 
-// Lista de Balnearios de La Floresta con coordenadas e información
+// Lista completa de Balnearios y Playas de Canelones (Río de la Plata y Playas del Río Santa Lucía)
+// Diseñado por NiCh
 const balnearios = [
-  { nombre: "Las Vegas", lat: -34.760, lng: -55.694, km: "km 51", desc: "Playa agreste junto a la desembocadura de Solís Chico." },
-  { nombre: "La Floresta", lat: -34.760, lng: -55.680, km: "km 52-54", desc: "Balneario histórico fundado en 1909, rambla arbolada, Hotel Casino." },
-  { nombre: "Costa Azul", lat: -34.768, lng: -55.661, km: "km 55", desc: "Playa rocosa y arenosa, Club Costa Azul y gran vida comunitaria." },
-  { nombre: "Bello Horizonte", lat: -34.775, lng: -55.642, km: "km 57", desc: "Tranquilidad, bosques de pinos y extensas arenas." },
-  { nombre: "Guazuvirá Nuevo", lat: -34.773, lng: -55.635, km: "km 58", desc: "Cordón dunar activo y fuerte compromiso vecinal con la conservación." },
-  { nombre: "Guazuvirá Viejo", lat: -34.770, lng: -55.613, km: "km 60", desc: "Pesca artesanal, dunas vírgenes y monte psamófilo." },
-  { nombre: "San Luis", lat: -34.772, lng: -55.596, km: "km 62", desc: "Gran curva de playa, bajadas tradicionales y gastronomía." },
-  { nombre: "Los Titanes", lat: -34.781, lng: -55.568, km: "km 64", desc: "Club social y deportivo, actividades náuticas y recreativas." },
-  { nombre: "La Tuna", lat: -34.782, lng: -55.561, km: "km 65", desc: "Playa agreste, pasarelas de madera y arroyo meandriforme." },
-  { nombre: "Araminda", lat: -34.786, lng: -55.553, km: "km 66", desc: "Punta de rocas, pozas marinas y gran pesquero costero." },
-  { nombre: "Santa Lucía del Este", lat: -34.789, lng: -55.538, km: "km 68", desc: "Aguas oceánicas claras, barrancas arboladas y calas." },
-  { nombre: "Biarritz", lat: -34.792, lng: -55.508, km: "km 70", desc: "Dunas suaves y entorno natural agreste." },
-  { nombre: "Cuchilla Alta", lat: -34.793, lng: -55.498, km: "km 72", desc: "Famoso por su chorro natural de agua dulce y las barrancas más altas de Canelones." },
-  { nombre: "El Galeón / Sierra del Mar", lat: -34.795, lng: -55.485, km: "km 73", desc: "Playa de arenas gruesas y vegetación marítima." },
-  { nombre: "Santa Ana", lat: -34.793, lng: -55.468, km: "km 74", desc: "Bosques de pinos y eucaliptos que bajan hasta el mar." },
-  { nombre: "Balneario Argentino", lat: -34.791, lng: -55.447, km: "km 75", desc: "Playas abiertas y amplias fajas de dunas vivas." },
-  { nombre: "Jaureguiberry", lat: -34.787, lng: -55.414, km: "km 78-80", desc: "Ecoparque, escuela sustentable y desembocadura del Solís Grande." }
+  // --- Playas del Río Santa Lucía (Playas Fluviales de Canelones) ---
+  { nombre: "Santa Lucía (Río)", lat: -34.4534, lng: -56.3980, km: "Río Santa Lucía", zona: "Río", desc: "Playa fluvial emblemática del Río Santa Lucía, camping, pasarelas y deportes náuticos." },
+  { nombre: "Aguas Corrientes (Río)", lat: -34.5205, lng: -56.3905, km: "Río Santa Lucía", zona: "Río", desc: "Histórica villa de las aguas corrientes, remansos y playa sobre el río." },
+  { nombre: "Parador Tajes (Río)", lat: -34.6290, lng: -56.3685, km: "Río Santa Lucía", zona: "Río", desc: "Playa de río, muelle, deportes náuticos y reserva forestal en Los Cerrillos." },
+  { nombre: "San Ramón (Río)", lat: -34.3000, lng: -55.9600, km: "Río Santa Lucía", zona: "Río", desc: "Costanera verde y playas de arena sobre el curso alto del Río Santa Lucía." },
+  { nombre: "Paso Carrasco", lat: -34.8690, lng: -56.0350, km: "km 16", zona: "Río / Arroyo", desc: "Parques lacustres y conexión con la costa." },
+
+  // --- Ciudad de la Costa (Río de la Plata) ---
+  { nombre: "Barra de Carrasco", lat: -34.8885, lng: -56.0270, km: "km 16-18", zona: "Ciudad de la Costa", desc: "Playa y rambla costanera en el límite con Montevideo sobre el Arroyo Carrasco." },
+  { nombre: "Parque Carrasco", lat: -34.8870, lng: -56.0120, km: "km 19", zona: "Ciudad de la Costa", desc: "Playa ancha de arenas finas, dunas y clubes náuticos." },
+  { nombre: "Shangrilá", lat: -34.8770, lng: -55.9920, km: "km 20", zona: "Ciudad de la Costa", desc: "Extensas arenas blancas, médanos y pasarelas de madera." },
+  { nombre: "San José de Carrasco", lat: -34.8660, lng: -55.9750, km: "km 21", zona: "Ciudad de la Costa", desc: "Playa deportiva, bajadas accesibles y clubes costeros." },
+  { nombre: "Lagomar", lat: -34.8580, lng: -55.9550, km: "km 22-23", zona: "Ciudad de la Costa", desc: "Lagunas costeras, arena fina y miradores al atardecer." },
+  { nombre: "Solymar", lat: -34.8470, lng: -55.9320, km: "km 24-25", zona: "Ciudad de la Costa", desc: "Dunas agrestes, deportes náuticos y recreación." },
+  { nombre: "Montes de Solymar", lat: -34.8380, lng: -55.9150, km: "km 26", zona: "Ciudad de la Costa", desc: "Entorno arbolado, bajadas a la playa y tranquilidad." },
+  { nombre: "El Pinar", lat: -34.8250, lng: -55.8850, km: "km 28-31", zona: "Ciudad de la Costa", desc: "Gran playa, pinares costeros y desembocadura del Arroyo Pando." },
+
+  // --- Costa de Oro (Oeste) ---
+  { nombre: "Neptunia", lat: -34.8080, lng: -55.8500, km: "km 34-36", zona: "Costa de Oro", desc: "Desembocadura del Arroyo Pando, peaje y playa agreste." },
+  { nombre: "Pinamar", lat: -34.8020, lng: -55.8280, km: "km 37", zona: "Costa de Oro", desc: "Arenas suaves, pinos y tranquilidad familiar." },
+  { nombre: "Pinepark", lat: -34.7990, lng: -55.8150, km: "km 38", zona: "Costa de Oro", desc: "Entorno residencial verde entre Pinamar y Salinas." },
+  { nombre: "Salinas", lat: -34.7950, lng: -55.8000, km: "km 39-41", zona: "Costa de Oro", desc: "Arco de Salinas, obelisco, centro comercial y extensa playa." },
+  { nombre: "Marindia", lat: -34.7920, lng: -55.7820, km: "km 42", zona: "Costa de Oro", desc: "Playa abierta, cordón dunar protegido y pinos." },
+  { nombre: "Fortín de Santa Rosa", lat: -34.7900, lng: -55.7700, km: "km 43", zona: "Costa de Oro", desc: "Histórica hostería, bosque centenario y playa pintoresca." },
+  { nombre: "Villa Argentina", lat: -34.7870, lng: -55.7600, km: "km 44", zona: "Costa de Oro", desc: "El Águila (La Quimera), barrancas y miradores panorámicos." },
+  { nombre: "Atlántida", lat: -34.7830, lng: -55.7500, km: "km 45-46", zona: "Costa de Oro", desc: "Capital turística de Canelones, Playa Mansa, Playa Brava y centro cultural." },
+  { nombre: "Las Toscas", lat: -34.7790, lng: -55.7280, km: "km 47-48", zona: "Costa de Oro", desc: "Playa familiar, clubes de pesca y deportes de arena." },
+  { nombre: "Parque del Plata", lat: -34.7700, lng: -55.7100, km: "km 49-51", zona: "Costa de Oro", desc: "Rambla del Arroyo Solís Chico, deportes náuticos y gran playa." },
+
+  // --- Costa de Oro (Este) ---
+  { nombre: "Las Vegas", lat: -34.7600, lng: -55.6940, km: "km 51", zona: "Costa de Oro", desc: "Playa agreste junto a la desembocadura de Solís Chico." },
+  { nombre: "La Floresta", lat: -34.7600, lng: -55.6800, km: "km 52-54", zona: "Costa de Oro", desc: "Balneario histórico fundado en 1909, rambla arbolada, Hotel Casino." },
+  { nombre: "Costa Azul", lat: -34.7680, lng: -55.6610, km: "km 55", zona: "Costa de Oro", desc: "Playa rocosa y arenosa, Club Costa Azul y gran vida comunitaria." },
+  { nombre: "Bello Horizonte", lat: -34.7750, lng: -55.6420, km: "km 57", zona: "Costa de Oro", desc: "Tranquilidad, bosques de pinos y extensas arenas." },
+  { nombre: "Guazuvirá Nuevo", lat: -34.7730, lng: -55.6350, km: "km 58", zona: "Costa de Oro", desc: "Cordón dunar activo y fuerte compromiso vecinal con la conservación." },
+  { nombre: "Guazuvirá Viejo", lat: -34.7700, lng: -55.6130, km: "km 60", zona: "Costa de Oro", desc: "Pesca artesanal, dunas vírgenes y monte psamófilo." },
+  { nombre: "San Luis", lat: -34.7720, lng: -55.5960, km: "km 62", zona: "Costa de Oro", desc: "Gran curva de playa, bajadas tradicionales y gastronomía." },
+  { nombre: "Los Titanes", lat: -34.7810, lng: -55.5680, km: "km 64", zona: "Costa de Oro", desc: "Club social y deportivo, actividades náuticas y recreativas." },
+  { nombre: "La Tuna", lat: -34.7820, lng: -55.5610, km: "km 65", zona: "Costa de Oro", desc: "Playa agreste, pasarelas de madera y arroyo meandriforme." },
+  { nombre: "Araminda", lat: -34.7860, lng: -55.5530, km: "km 66", zona: "Costa de Oro", desc: "Punta de rocas, pozas marinas y gran pesquero costero." },
+  { nombre: "Santa Lucía del Este", lat: -34.7890, lng: -55.5380, km: "km 68", zona: "Costa de Oro", desc: "Aguas oceánicas claras, barrancas arboladas y calas." },
+  { nombre: "Biarritz", lat: -34.7920, lng: -55.5080, km: "km 70", zona: "Costa de Oro", desc: "Dunas suaves y entorno natural agreste." },
+  { nombre: "Cuchilla Alta", lat: -34.7930, lng: -55.4980, km: "km 72", zona: "Costa de Oro", desc: "Famoso por su chorro natural de agua dulce y las barrancas más altas de Canelones." },
+  { nombre: "El Galeón / Sierra del Mar", lat: -34.7950, lng: -55.4850, km: "km 73", zona: "Costa de Oro", desc: "Playa de arenas gruesas y vegetación marítima." },
+  { nombre: "Santa Ana", lat: -34.7930, lng: -55.4680, km: "km 74", zona: "Costa de Oro", desc: "Bosques de pinos y eucaliptos que bajan hasta el mar." },
+  { nombre: "Balneario Argentino", lat: -34.7910, lng: -55.4470, km: "km 75", zona: "Costa de Oro", desc: "Playas abiertas y amplias fajas de dunas vivas." },
+  { nombre: "San Antonio", lat: -34.7890, lng: -55.4320, km: "km 76", zona: "Costa de Oro", desc: "Pesquero rocoso, dunas y entorno calmo." },
+  { nombre: "Jaureguiberry", lat: -34.7870, lng: -55.4140, km: "km 78-80", zona: "Costa de Oro", desc: "Ecoparque, escuela sustentable y desembocadura del Solís Grande." }
 ];
 
 const COSTA_LAYERS = {
   fajaCosteraGeoJSON: {
     type: "Feature",
     properties: {
-      name: "Faja Costera Municipio de La Floresta",
-      descripcion: "Faja costera entre el Río de la Plata y la Ruta Interbalnearia Líber Seregni, desde Arroyo Solís Chico a Arroyo Solís Grande."
+      name: "Costas y Playas de Canelones",
+      descripcion: "Costas de Canelones sobre el Río de la Plata y playas sobre el Río Santa Lucía. Diseñado por NiCh."
     },
     geometry: {
       type: "Polygon",

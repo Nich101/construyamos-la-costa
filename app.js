@@ -1,5 +1,5 @@
-// Costas Vivas · Constructor Gamificado de Mapas Costeros
-// Municipio de La Floresta (Canelones, Uruguay)
+// Construyamos la Costa · Canelones entre arroyos
+// Diseñado por NiCh
 // Stickers ilustrados (Doodle Art) con anclaje matemático de alta precisión
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -40,42 +40,42 @@ document.addEventListener('DOMContentLoaded', () => {
   const TILE_PROVIDERS = {
     illustrated: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '© OpenStreetMap contributors · Municipio de La Floresta'
+      attribution: '© OpenStreetMap contributors · Diseñado por NiCh'
     }),
     callejero_antiguo: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '© OpenStreetMap contributors · Callejero de Época'
+      attribution: '© OpenStreetMap contributors · Diseñado por NiCh'
     }),
     pirate: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '© OpenStreetMap · Estilo Pergamino Pirata'
+      attribution: '© OpenStreetMap · Diseñado por NiCh'
     }),
     satellite: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
-      attribution: '© Esri, Maxar, Earthstar Geographics'
+      attribution: '© Esri, Maxar · Diseñado por NiCh'
     }),
     topo: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
-      attribution: '© Esri, HERE, Garmin, Intermap'
+      attribution: '© Esri, HERE, Garmin · Diseñado por NiCh'
     })
   };
 
-  // Límites para mantener el foco en la faja costera del Municipio de La Floresta
-  const FLORESTA_BOUNDS = L.latLngBounds(
-    [-34.84, -55.75], // Sudoeste (Solís Chico y orilla)
-    [-34.72, -55.37]  // Noreste (Solís Grande e Interbalnearia)
+  // Límites para abarcar toda la costa de Canelones y las playas del Río Santa Lucía
+  const CANELONES_BOUNDS = L.latLngBounds(
+    [-34.98, -56.55], // Sudoeste (Río de la Plata y desembocadura del Río Santa Lucía)
+    [-34.20, -55.30]  // Noreste (San Ramón, Jaureguiberry y Solís Grande)
   );
 
   // 1. Inicialización del Mapa
   function initMap() {
     // SIN NINGÚN POLÍGONO EN EL MAPA (Lienzo 100% limpio y despejado)
     map = L.map('map', {
-      center: [-34.778, -55.565],
-      zoom: 12,
-      minZoom: 11,
+      center: [-34.77, -55.70],
+      zoom: 11,
+      minZoom: 9,
       maxZoom: 19,
-      maxBounds: FLORESTA_BOUNDS,
-      maxBoundsViscosity: 0.85,
+      maxBounds: CANELONES_BOUNDS,
+      maxBoundsViscosity: 0.8,
       zoomControl: false
     });
 
@@ -427,16 +427,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (label) label.textContent = count;
   }
 
-  // 8. Barra Inferior de Balnearios (17 balnearios)
+  // 8. Barra Inferior de Balnearios y Playas de Canelones (41 balnearios y playas del río)
   function renderBalneariosBar() {
     const bar = document.getElementById('gameBalneariosBar');
     if (!bar) return;
-    bar.innerHTML = '<span style="font-family: var(--font-game); font-size: 0.75rem; font-weight: 700; color: #0284c7; white-space: nowrap;">Balnearios:</span>';
+    bar.innerHTML = '<span style="font-family: var(--font-game); font-size: 0.75rem; font-weight: 700; color: #0284c7; white-space: nowrap; margin-right: 0.25rem;">🏖️ Balnearios y Playas:</span>';
 
     COSTA_LAYERS.balnearios.forEach(b => {
       const pill = document.createElement('button');
       pill.className = 'balneario-game-pill';
       pill.textContent = b.nombre;
+      pill.title = `${b.nombre} (${b.km}) · ${b.zona || ''} - ${b.desc}`;
       pill.addEventListener('click', () => {
         map.setView([b.lat, b.lng], 15, { animate: true });
         playPopSound(480, 0.06);
