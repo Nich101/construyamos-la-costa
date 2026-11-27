@@ -429,24 +429,91 @@ document.addEventListener('DOMContentLoaded', () => {
     if (label) label.textContent = count;
   }
 
-  // 8. Barra Inferior de Balnearios y Playas de Canelones (41 balnearios y playas del río)
+  // 8. Barra Inferior de Balnearios y Playas de Canelones agrupados por Municipio (41 balnearios)
+  const MUNICIPIO_CENTERS = {
+    all: { lat: -34.77, lng: -55.70, zoom: 11 },
+    'La Floresta': { lat: -34.78, lng: -55.56, zoom: 13 },
+    'Atlántida': { lat: -34.783, lng: -55.75, zoom: 14 },
+    'Salinas': { lat: -34.80, lng: -55.81, zoom: 14 },
+    'Parque del Plata': { lat: -34.765, lng: -55.70, zoom: 14 },
+    'Ciudad de la Costa': { lat: -34.86, lng: -55.95, zoom: 13 },
+    'Paso Carrasco': { lat: -34.869, lng: -56.035, zoom: 14 },
+    'Playas del Río': { lat: -34.50, lng: -56.38, zoom: 12 }
+  };
+
+  let activeMunicipioFilter = 'all';
+
   function renderBalneariosBar() {
     const bar = document.getElementById('gameBalneariosBar');
     if (!bar) return;
-    bar.innerHTML = '<span style="font-family: var(--font-game); font-size: 0.75rem; font-weight: 700; color: #0284c7; white-space: nowrap; margin-right: 0.25rem;">🏖️ Balnearios y Playas:</span>';
+    bar.innerHTML = '';
 
-    COSTA_LAYERS.balnearios.forEach(b => {
+    // Cabezal con selector de municipios
+    const header = document.createElement('div');
+    header.className = 'balnearios-bar-header';
+    header.innerHTML = `
+      <span class="balnearios-bar-label">🏛️ Municipio:</span>
+      <select id="selectMunicipio" class="balneario-mun-select" title="Filtrar y agrupar balnearios por municipio">
+        <option value="all" ${activeMunicipioFilter === 'all' ? 'selected' : ''}>Todos los Municipios (41)</option>
+        <option value="La Floresta" ${activeMunicipioFilter === 'La Floresta' ? 'selected' : ''}>🏛️ Mun. La Floresta (17)</option>
+        <option value="Atlántida" ${activeMunicipioFilter === 'Atlántida' ? 'selected' : ''}>🏛️ Mun. Atlántida (4)</option>
+        <option value="Salinas" ${activeMunicipioFilter === 'Salinas' ? 'selected' : ''}>🏛️ Mun. Salinas (5)</option>
+        <option value="Parque del Plata" ${activeMunicipioFilter === 'Parque del Plata' ? 'selected' : ''}>🏛️ Mun. Parque del Plata (2)</option>
+        <option value="Ciudad de la Costa" ${activeMunicipioFilter === 'Ciudad de la Costa' ? 'selected' : ''}>🏛️ Mun. Ciudad de la Costa (8)</option>
+        <option value="Paso Carrasco" ${activeMunicipioFilter === 'Paso Carrasco' ? 'selected' : ''}>🏛️ Mun. Paso Carrasco (1)</option>
+        <option value="Playas del Río" ${activeMunicipioFilter === 'Playas del Río' ? 'selected' : ''}>🌊 Playas del Río (4)</option>
+      </select>
+    `;
+    bar.appendChild(header);
+
+    // Contenedor desplazable de botones de balnearios
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'balnearios-pills-wrap';
+    pillsWrap.id = 'balneariosPillsWrap';
+
+    const listToRender = COSTA_LAYERS.balnearios.filter(b => {
+      if (activeMunicipioFilter === 'all') return true;
+      if (activeMunicipioFilter === 'Playas del Río') return b.zona === 'Playas del Río';
+      return b.municipio === activeMunicipioFilter;
+    });
+
+    let lastMunicipio = '';
+    listToRender.forEach(b => {
+      if (activeMunicipioFilter === 'all' && b.municipio !== lastMunicipio) {
+        lastMunicipio = b.municipio;
+        const tag = document.createElement('span');
+        tag.className = 'mun-divider-badge';
+        tag.textContent = `🏛️ ${b.municipio}`;
+        pillsWrap.appendChild(tag);
+      }
+
       const pill = document.createElement('button');
       pill.className = 'balneario-game-pill';
       pill.textContent = b.nombre;
-      pill.title = `${b.nombre} (${b.km}) · ${b.zona || ''} - ${b.desc}`;
+      pill.title = `${b.nombre} (${b.km}) · Mun. ${b.municipio} - ${b.desc}`;
       pill.addEventListener('click', () => {
         map.setView([b.lat, b.lng], 15, { animate: true });
         playPopSound(480, 0.06);
-        showToast(`Vista de ${b.nombre} (${b.km})`, '📍');
+        showToast(`Vista de ${b.nombre} (Mun. ${b.municipio})`, '📍');
       });
-      bar.appendChild(pill);
+      pillsWrap.appendChild(pill);
     });
+
+    bar.appendChild(pillsWrap);
+
+    const selMun = document.getElementById('selectMunicipio');
+    if (selMun) {
+      selMun.addEventListener('change', (e) => {
+        activeMunicipioFilter = e.target.value;
+        playPopSound(520, 0.05);
+        renderBalneariosBar();
+        if (MUNICIPIO_CENTERS[activeMunicipioFilter]) {
+          const c = MUNICIPIO_CENTERS[activeMunicipioFilter];
+          map.setView([c.lat, c.lng], c.zoom, { animate: true });
+          showToast(`Municipio: ${activeMunicipioFilter === 'all' ? 'Todos los Balnearios' : activeMunicipioFilter}`, '🏛️');
+        }
+      });
+    }
   }
 
   // 9. Alternar Modo Administrador / Modo Vista
@@ -700,6 +767,180 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
+  // 18. Exportación y Guardado de Mapas en KML / KMZ (Google Earth, QGIS, GPS)
+  function generateKML() {
+    const escapeXML = (str) => {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    };
+
+    let placemarksKML = '';
+    placedMarkers.forEach(m => {
+      const title = escapeXML(m.title || m.type);
+      const badge = escapeXML(m.badge || '');
+      const notes = escapeXML(m.notes || '');
+      const lat = m.lat;
+      const lng = m.lng;
+
+      placemarksKML += `
+      <Placemark>
+        <name>${title}</name>
+        <description><![CDATA[
+          <div style="font-family: sans-serif; font-size: 13px; line-height: 1.4;">
+            <h2 style="margin: 0 0 6px 0; color: #0284c7;">${title}</h2>
+            ${badge ? `<p><b>Categoría / Uso:</b> ${badge}</p>` : ''}
+            ${notes ? `<p><b>Notas / Equipamiento:</b> ${notes}</p>` : ''}
+            <p><b>Coordenadas GPS:</b> ${lat.toFixed(5)}, ${lng.toFixed(5)}</p>
+            <hr style="border: 0; border-top: 1px solid #ccc; margin: 8px 0;"/>
+            <small style="color: #666;">Construido en Construyamos la Costa (Canelones entre arroyos) · Diseñado por NiCh</small>
+          </div>
+        ]]></description>
+        <Point>
+          <coordinates>${lng},${lat},0</coordinates>
+        </Point>
+      </Placemark>`;
+    });
+
+    let balneariosKML = '';
+    if (COSTA_LAYERS && COSTA_LAYERS.balnearios) {
+      COSTA_LAYERS.balnearios.forEach(b => {
+        balneariosKML += `
+      <Placemark>
+        <name>${escapeXML(b.nombre)}</name>
+        <description><![CDATA[
+          <div style="font-family: sans-serif; font-size: 13px;">
+            <b>Balneario / Playa:</b> ${escapeXML(b.nombre)}<br/>
+            <b>Municipio:</b> ${escapeXML(b.municipio)}<br/>
+            <b>Ubicación:</b> ${escapeXML(b.km)} (${escapeXML(b.zona)})<br/>
+            <p>${escapeXML(b.desc)}</p>
+            <small>Canelones entre arroyos · Diseñado por NiCh</small>
+          </div>
+        ]]></description>
+        <Point>
+          <coordinates>${b.lng},${b.lat},0</coordinates>
+        </Point>
+      </Placemark>`;
+      });
+    }
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Construyamos la Costa - Canelones</name>
+    <description>Mapa costero construido con Construyamos la Costa (Canelones entre arroyos). Diseñado por NiCh.</description>
+    <Folder>
+      <name>Stickers y Equipamiento Creado (${placedMarkers.length})</name>
+      ${placemarksKML}
+    </Folder>
+    <Folder>
+      <name>Referencia: Balnearios y Playas de Canelones (41)</name>
+      ${balneariosKML}
+    </Folder>
+  </Document>
+</kml>`;
+  }
+
+  function downloadFile(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 150);
+  }
+
+  function exportKML() {
+    const kml = generateKML();
+    const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml;charset=utf-8' });
+    downloadFile(blob, 'construyamos-la-costa.kml');
+    playPopSound(720, 0.08);
+    showToast('Archivo KML descargado exitosamente', '📥');
+  }
+
+  function exportKMZ() {
+    const kml = generateKML();
+    if (typeof JSZip !== 'undefined') {
+      const zip = new JSZip();
+      zip.file('doc.kml', kml);
+      zip.generateAsync({ type: 'blob' }).then(blob => {
+        downloadFile(blob, 'construyamos-la-costa.kmz');
+        playPopSound(720, 0.08);
+        showToast('Archivo KMZ descargado exitosamente', '📦');
+      }).catch(err => {
+        console.error(err);
+        exportKML();
+      });
+    } else {
+      exportKML();
+    }
+  }
+
+  function copyKMLToClipboard() {
+    const kml = generateKML();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(kml).then(() => {
+        playPopSound(720, 0.08);
+        showToast('Código KML copiado al portapapeles', '📋');
+      }).catch(() => fallbackCopy(kml));
+    } else {
+      fallbackCopy(kml);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showToast('Código KML copiado al portapapeles', '📋');
+  }
+
+  function setupSaveModal() {
+    const modal = document.getElementById('saveMapModal');
+    const btnOpen = document.getElementById('btnOpenSaveModal');
+    const btnClose = document.getElementById('btnCloseSaveModal');
+    const btnDone = document.getElementById('btnDoneSave');
+    const btnKML = document.getElementById('btnDownloadKML');
+    const btnKMZ = document.getElementById('btnDownloadKMZ');
+    const btnCopy = document.getElementById('btnCopyKML');
+    const countEl = document.getElementById('saveMarkersCount');
+
+    function openModal() {
+      if (countEl) countEl.textContent = placedMarkers.length;
+      if (modal) modal.classList.add('show');
+      playPopSound(560, 0.06);
+    }
+
+    function closeModal() {
+      if (modal) modal.classList.remove('show');
+      playPopSound(420, 0.05);
+    }
+
+    if (btnOpen) btnOpen.addEventListener('click', openModal);
+    if (btnClose) btnClose.addEventListener('click', closeModal);
+    if (btnDone) btnDone.addEventListener('click', closeModal);
+    if (btnKML) btnKML.addEventListener('click', exportKML);
+    if (btnKMZ) btnKMZ.addEventListener('click', exportKMZ);
+    if (btnCopy) btnCopy.addEventListener('click', copyKMLToClipboard);
+
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+  }
+
   // Inicialización
   initTheme();
   initMap();
@@ -708,4 +949,5 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPlacedList();
   setupMobileDock();
   setupWelcomeModal();
+  setupSaveModal();
 });

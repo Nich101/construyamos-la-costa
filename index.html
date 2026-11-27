@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- Custom Gaming Styles -->
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body data-theme="clean">
 
@@ -55,6 +55,11 @@
       <!-- Alternador Modo Administrador / Modo Vista -->
       <button id="btnToggleMode" class="game-btn game-btn-primary" title="Alternar entre modo construcción y modo vista limpia">
         👑 Modo Administrador
+      </button>
+
+      <!-- Botón Guardar Mapa (KML / KMZ) -->
+      <button id="btnOpenSaveModal" class="game-btn game-btn-save" title="Guardar y exportar mapa en formato KML o KMZ">
+        💾 Guardar mapa
       </button>
 
       <!-- Botón de Sonido Gamificado -->
@@ -210,10 +215,70 @@
     </div>
   </div>
 
+  <!-- Modal Guardar y Exportar Mapa (KML / KMZ) -->
+  <div class="welcome-modal-backdrop" id="saveMapModal">
+    <div class="welcome-modal-card save-map-card">
+      <button class="welcome-modal-close" id="btnCloseSaveModal" title="Cerrar ventana">✕</button>
+      
+      <div class="welcome-modal-badge">💾 Guardar y Exportar</div>
+      <h2 class="welcome-modal-title">Guardar Mapa</h2>
+      <p class="welcome-modal-subtitle">Descargá tu mapa con todos los stickers y referencias costeras para abrirlo en Google Earth, QGIS o celular.</p>
+
+      <div class="save-status-info" id="saveStatusInfo">
+        <span>📍 Elementos colocados en el mapa: <strong id="saveMarkersCount">0</strong></span>
+      </div>
+
+      <div class="save-options-grid">
+        <!-- Opción KML -->
+        <div class="save-option-card">
+          <div class="save-option-icon">🗺️</div>
+          <div class="save-option-info">
+            <h3>Archivo KML (Google Earth / GIS)</h3>
+            <p>Formato estándar universal para abrir en Google Earth, Google My Maps, QGIS y navegadores GPS.</p>
+          </div>
+          <button id="btnDownloadKML" class="game-btn game-btn-primary save-btn-action" title="Descargar archivo .kml">
+            📥 Descargar .kml
+          </button>
+        </div>
+
+        <!-- Opción KMZ -->
+        <div class="save-option-card">
+          <div class="save-option-icon">📦</div>
+          <div class="save-option-info">
+            <h3>Archivo KMZ Comprimido</h3>
+            <p>Paquete comprimido oficial de Google Earth con los datos y referencias de balnearios empaquetados.</p>
+          </div>
+          <button id="btnDownloadKMZ" class="game-btn game-btn-primary save-btn-action" title="Descargar archivo .kmz">
+            📥 Descargar .kmz
+          </button>
+        </div>
+
+        <!-- Opción Copiar KML -->
+        <div class="save-option-card">
+          <div class="save-option-icon">📋</div>
+          <div class="save-option-info">
+            <h3>Copiar Código KML</h3>
+            <p>Copia el XML directamente al portapapeles para pegarlo en aplicaciones web o compartirlo rápidamente.</p>
+          </div>
+          <button id="btnCopyKML" class="game-btn save-btn-action" title="Copiar KML al portapapeles">
+            📋 Copiar KML
+          </button>
+        </div>
+      </div>
+
+      <div class="welcome-modal-actions">
+        <button id="btnDoneSave" class="welcome-start-btn">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="data/costa_layers.js?v=4"></script>
-  <script src="data/marker_catalog.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="data/costa_layers.js?v=5"></script>
+  <script src="data/marker_catalog.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
