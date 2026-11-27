@@ -92,8 +92,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Configurar eventos de arrastrar y soltar
     setupMapEvents();
 
-    // Cargar autoguardado previo si existe
-    loadAutoSave();
+    // Cargar mapa compartido por URL o autoguardado previo si existe
+    const loadedFromURL = loadFromShareableURL();
+    if (!loadedFromURL) {
+      loadAutoSave();
+    }
   }
 
   // Al alejar el mapa (zoom < 14), oculta etiquetas de texto para evitar el empastado visto en la captura
@@ -516,32 +519,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 9. Alternar Modo Administrador / Modo Vista
-  const btnToggleMode = document.getElementById('btnToggleMode');
-  if (btnToggleMode) {
-    btnToggleMode.addEventListener('click', () => {
-      isAdminMode = !isAdminMode;
-      if (isAdminMode) {
-        document.body.classList.remove('mode-viewer');
-        btnToggleMode.innerHTML = '👑 Modo Administrador';
-        btnToggleMode.className = 'game-btn game-btn-primary';
-        showToast('Modo Administrador activado', '👑');
-      } else {
-        document.body.classList.add('mode-viewer');
-        btnToggleMode.innerHTML = '👁️ Modo Vista';
-        btnToggleMode.className = 'game-btn';
-        showToast('Modo Vista activado', '👁️');
-      }
-
-      placedMarkers.forEach(m => {
-        if (m.leafletMarker.dragging) {
-          if (isAdminMode) m.leafletMarker.dragging.enable();
-          else m.leafletMarker.dragging.disable();
-        }
-      });
-    });
-  }
-
   // 10. Alternar Etiquetas Siempre / Compactas
   const btnToggleLabels = document.getElementById('btnToggleLabels');
   if (btnToggleLabels) {
@@ -906,18 +883,75 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Código KML copiado al portapapeles', '📋');
   }
 
-  function setupSaveModal() {
-    const modal = document.getElementById('saveMapModal');
-    const btnOpen = document.getElementById('btnOpenSaveModal');
-    const btnClose = document.getElementById('btnCloseSaveModal');
-    const btnDone = document.getElementById('btnDoneSave');
+  // 18. Compartir Mapa mediante Enlace Web Interactivo (#d=...)
+  function getShareableURL() {
+    const url = new URL(window.location.origin + window.location.pathname);
+    if (placedMarkers.length === 0) {
+      return url.toString();
+    }
+    const compactData = placedMarkers.map(m => [
+      m.type,
+      parseFloat(m.lat.toFixed(5)),
+      parseFloat(m.lng.toFixed(5)),
+      m.size || 48,
+      m.notes ? encodeURIComponent(m.notes) : ''
+    ]);
+    const jsonStr = JSON.stringify(compactData);
+    const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+    url.hash = `d=${b64}`;
+    return url.toString();
+  }
+
+  function loadFromShareableURL() {
+    try {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#d=')) {
+        const b64 = hash.slice(3);
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const compactData = JSON.parse(jsonStr);
+        if (Array.isArray(compactData) && compactData.length > 0) {
+          compactData.forEach(item => {
+            const [type, lat, lng, size, encNotes] = item;
+            const notes = encNotes ? decodeURIComponent(encNotes) : '';
+            createPlacedMarker(type, { lat, lng }, { size, notes });
+          });
+          showToast(`Mapa compartido cargado con ${compactData.length} elementos`, '🗺️');
+          setTimeout(() => {
+            if (placedMarkers.length > 0) {
+              const group = L.featureGroup(placedMarkers.map(m => m.leafletMarker));
+              map.fitBounds(group.getBounds().pad(0.25));
+            }
+          }, 350);
+          return true;
+        }
+      }
+    } catch (e) {
+      console.error('Error cargando mapa compartido:', e);
+    }
+    return false;
+  }
+
+  function setupShareModal() {
+    const modal = document.getElementById('shareMapModal');
+    const btnOpen = document.getElementById('btnOpenShareModal');
+    const btnClose = document.getElementById('btnCloseShareModal');
+    const btnDone = document.getElementById('btnDoneShare');
+    const linkInput = document.getElementById('shareLinkInput');
+    const btnCopyLink = document.getElementById('btnCopyShareLink');
+    const btnWhatsApp = document.getElementById('btnShareWhatsApp');
     const btnKML = document.getElementById('btnDownloadKML');
     const btnKMZ = document.getElementById('btnDownloadKMZ');
-    const btnCopy = document.getElementById('btnCopyKML');
-    const countEl = document.getElementById('saveMarkersCount');
+    const btnCopyKML = document.getElementById('btnCopyKML');
+    const countEl = document.getElementById('shareMarkersCount');
 
     function openModal() {
+      const shareUrl = getShareableURL();
+      if (linkInput) linkInput.value = shareUrl;
       if (countEl) countEl.textContent = placedMarkers.length;
+      if (btnWhatsApp) {
+        const msg = encodeURIComponent(`¡Hola! Mirá el mapa costero interactivo que construí en Construyamos la Costa: ${shareUrl}`);
+        btnWhatsApp.href = `https://api.whatsapp.com/send?text=${msg}`;
+      }
       if (modal) modal.classList.add('show');
       playPopSound(560, 0.06);
     }
@@ -930,9 +964,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnOpen) btnOpen.addEventListener('click', openModal);
     if (btnClose) btnClose.addEventListener('click', closeModal);
     if (btnDone) btnDone.addEventListener('click', closeModal);
+
+    if (btnCopyLink && linkInput) {
+      btnCopyLink.addEventListener('click', () => {
+        linkInput.select();
+        linkInput.setSelectionRange(0, 99999);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(linkInput.value).then(() => {
+            playPopSound(720, 0.08);
+            showToast('Enlace web copiado al portapapeles', '📋');
+          }).catch(() => fallbackCopy(linkInput.value));
+        } else {
+          fallbackCopy(linkInput.value);
+        }
+      });
+    }
+
     if (btnKML) btnKML.addEventListener('click', exportKML);
     if (btnKMZ) btnKMZ.addEventListener('click', exportKMZ);
-    if (btnCopy) btnCopy.addEventListener('click', copyKMLToClipboard);
+    if (btnCopyKML) btnCopyKML.addEventListener('click', copyKMLToClipboard);
 
     if (modal) {
       modal.addEventListener('click', (e) => {
@@ -949,5 +999,5 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPlacedList();
   setupMobileDock();
   setupWelcomeModal();
-  setupSaveModal();
+  setupShareModal();
 });
