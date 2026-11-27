@@ -1533,63 +1533,52 @@ body[data-theme="canelones"] .balneario-game-pill:hover {
   max-width: 560px !important;
 }
 
-.share-section-box {
+.share-file-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
   background: #f8fafc;
   border: 2px solid var(--border-dark);
   border-radius: 14px;
-  padding: 0.85rem 1rem;
-  margin-bottom: 0.85rem;
   box-shadow: 0 3px 0 var(--border-dark);
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  transition: transform 0.15s, box-shadow 0.15s;
   text-align: left;
 }
 
-.share-section-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
+.share-file-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--border-dark);
 }
 
-.share-section-icon {
-  font-size: 1.4rem;
-  line-height: 1;
+.share-file-card-whatsapp {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+.share-file-icon {
+  font-size: 1.8rem;
   flex-shrink: 0;
+  line-height: 1;
 }
 
-.share-section-title h3 {
+.share-file-info {
+  flex: 1;
+}
+
+.share-file-info h3 {
   margin: 0 0 0.15rem 0;
   font-size: 0.92rem;
   font-weight: 700;
   color: #0f172a;
 }
 
-.share-section-title p {
+.share-file-info p {
   margin: 0;
   font-size: 0.75rem;
   color: #64748b;
   line-height: 1.35;
-}
-
-.share-link-input-row {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.share-link-input {
-  flex: 1;
-  min-width: 170px;
-  padding: 0.45rem 0.65rem;
-  font-family: monospace, sans-serif;
-  font-size: 0.74rem;
-  background: #ffffff;
-  border: 1.5px solid var(--border-dark);
-  border-radius: 8px;
-  color: #1e293b;
-  outline: none;
 }
 
 .game-btn-whatsapp {
@@ -1601,6 +1590,8 @@ body[data-theme="canelones"] .balneario-game-pill:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .game-btn-whatsapp:hover {
@@ -1608,18 +1599,13 @@ body[data-theme="canelones"] .balneario-game-pill:hover {
   color: #ffffff;
 }
 
-.share-download-buttons-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
 .game-btn-download {
   background: #10b981;
   color: #ffffff;
   border-color: #059669;
   font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .game-btn-download:hover {
@@ -1647,36 +1633,39 @@ body[data-theme="clean"] .game-btn-share:hover {
   background: #0077ed;
 }
 
-body[data-theme="clean"] .share-section-box {
+body[data-theme="clean"] .share-file-card {
   background: #ffffff;
   border: 1px solid #e5e5ea;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
-body[data-theme="clean"] .share-link-input {
-  border-color: #d2d2d7;
-  background: #f5f5f7;
-  color: #1d1d1f;
+body[data-theme="clean"] .share-file-card:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
-body[data-theme="dark"] .share-section-box {
+body[data-theme="clean"] .share-file-card-whatsapp {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+body[data-theme="dark"] .share-file-card {
   background: #1e293b;
   border-color: #334155;
   box-shadow: 0 3px 0 #020617;
 }
 
-body[data-theme="dark"] .share-section-title h3 {
+body[data-theme="dark"] .share-file-card-whatsapp {
+  background: #064e3b;
+  border-color: #059669;
+}
+
+body[data-theme="dark"] .share-file-info h3 {
   color: #f8fafc;
 }
 
-body[data-theme="dark"] .share-section-title p {
+body[data-theme="dark"] .share-file-info p {
   color: #94a3b8;
-}
-
-body[data-theme="dark"] .share-link-input {
-  border-color: #475569;
-  background: #0f172a;
-  color: #e2e8f0;
 }
 
 .save-status-info {
