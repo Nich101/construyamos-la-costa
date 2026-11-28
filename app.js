@@ -40,22 +40,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const TILE_PROVIDERS = {
     illustrated: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '© OpenStreetMap contributors · Diseñado por NiCh'
     }),
     callejero_antiguo: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '© OpenStreetMap contributors · Diseñado por NiCh'
     }),
     pirate: () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '© OpenStreetMap · Diseñado por NiCh'
     }),
     satellite: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '© Esri, Maxar · Diseñado por NiCh'
     }),
     topo: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
+      crossOrigin: true,
       attribution: '© Esri, HERE, Garmin · Diseñado por NiCh'
     })
   };
@@ -880,7 +885,96 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Código KML copiado al portapapeles', '📋');
   }
 
-  // 18. Compartir y Exportar Archivos de Mapa (KMZ / KML / WhatsApp)
+  // 18. Captura de Imagen del Mapa (html2canvas) y Compartir Foto por WhatsApp
+  async function captureMapCanvas() {
+    const mapEl = document.getElementById('map');
+    if (!mapEl) throw new Error('Contenedor de mapa no encontrado');
+
+    showToast('Generando captura del mapa...', '📸');
+
+    if (typeof html2canvas === 'undefined') {
+      throw new Error('Librería html2canvas no disponible');
+    }
+
+    // Ocultar temporalmente los controles de zoom para una foto limpia
+    const zoomControls = document.querySelector('.leaflet-control-zoom');
+    if (zoomControls) zoomControls.style.visibility = 'hidden';
+
+    try {
+      const canvas = await html2canvas(mapEl, {
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        scale: window.devicePixelRatio > 1 ? 1.5 : 1,
+        ignoreElements: (element) => {
+          return element.classList && element.classList.contains('leaflet-control-zoom');
+        }
+      });
+      if (zoomControls) zoomControls.style.visibility = '';
+      return canvas;
+    } catch (err) {
+      if (zoomControls) zoomControls.style.visibility = '';
+      console.error('Error al capturar mapa con html2canvas:', err);
+      throw err;
+    }
+  }
+
+  async function downloadMapScreenshot() {
+    try {
+      const canvas = await captureMapCanvas();
+      canvas.toBlob(blob => {
+        if (!blob) {
+          showToast('No se pudo generar la imagen del mapa', '⚠️');
+          return;
+        }
+        downloadFile(blob, 'mapa-construyamos-la-costa.jpg');
+        playPopSound(720, 0.08);
+        showToast('Captura JPG descargada exitosamente', '📸');
+      }, 'image/jpeg', 0.92);
+    } catch (e) {
+      showToast('Error al generar la foto del mapa', '⚠️');
+    }
+  }
+
+  async function shareScreenshotViaWhatsApp() {
+    try {
+      const canvas = await captureMapCanvas();
+      canvas.toBlob(async blob => {
+        if (!blob) {
+          showToast('No se pudo generar la imagen del mapa', '⚠️');
+          return;
+        }
+
+        const file = new File([blob], 'mapa-construyamos-la-costa.jpg', { type: 'image/jpeg' });
+
+        // Intentar compartir la foto real por WhatsApp mediante Web Share API
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Foto del Mapa · Construyamos la Costa',
+              text: '¡Mirá la foto del mapa costero de Canelones que construí en Construyamos la Costa!'
+            });
+            playPopSound(720, 0.08);
+            showToast('Foto compartida exitosamente', '💬');
+            return;
+          } catch (shareErr) {
+            if (shareErr.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback para computadoras de escritorio:
+        downloadFile(blob, 'mapa-construyamos-la-costa.jpg');
+        const msg = encodeURIComponent('📸 ¡Mirá la foto del mapa costero de Canelones que creé en Construyamos la Costa! (Te adjunto la imagen recién descargada)');
+        window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+        showToast('Foto descargada: adjuntala en tu chat de WhatsApp', '💬');
+      }, 'image/jpeg', 0.92);
+    } catch (e) {
+      showToast('Error al generar la foto del mapa', '⚠️');
+    }
+  }
+
+  // 19. Compartir y Exportar Archivos de Mapa (KMZ / KML / WhatsApp)
   async function shareFileViaWhatsApp(type = 'kmz') {
     const kml = generateKML();
     let file = null;
@@ -913,11 +1007,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Si el navegador no permite compartir archivos directamente (ej. desktop / WhatsApp Web):
-    // 1. Descarga el archivo automáticamente
     if (type === 'kmz') exportKMZ();
     else exportKML();
 
-    // 2. Abre WhatsApp con mensaje instructivo para adjuntarlo
     const msg = encodeURIComponent('🌊 Te comparto el archivo del mapa costero de Canelones (Google Earth KMZ/KML) que creé en Construyamos la Costa. Podés abrirlo en Google Earth o en tu GPS.');
     window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
     showToast('Archivo descargado: adjuntalo en tu chat de WhatsApp', '💬');
@@ -928,7 +1020,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnOpen = document.getElementById('btnOpenShareModal');
     const btnClose = document.getElementById('btnCloseShareModal');
     const btnDone = document.getElementById('btnDoneShare');
-    const btnShareWhatsApp = document.getElementById('btnShareFileWhatsApp');
+    const btnSharePhotoWhatsApp = document.getElementById('btnSharePhotoWhatsApp');
+    const btnDownloadScreenshot = document.getElementById('btnDownloadScreenshot');
+    const btnShareFileWhatsApp = document.getElementById('btnShareFileWhatsApp');
     const btnKMZ = document.getElementById('btnDownloadKMZ');
     const btnKML = document.getElementById('btnDownloadKML');
     const countEl = document.getElementById('shareMarkersCount');
@@ -948,8 +1042,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnClose) btnClose.addEventListener('click', closeModal);
     if (btnDone) btnDone.addEventListener('click', closeModal);
 
-    if (btnShareWhatsApp) {
-      btnShareWhatsApp.addEventListener('click', () => {
+    if (btnSharePhotoWhatsApp) {
+      btnSharePhotoWhatsApp.addEventListener('click', shareScreenshotViaWhatsApp);
+    }
+
+    if (btnDownloadScreenshot) {
+      btnDownloadScreenshot.addEventListener('click', downloadMapScreenshot);
+    }
+
+    if (btnShareFileWhatsApp) {
+      btnShareFileWhatsApp.addEventListener('click', () => {
         shareFileViaWhatsApp('kmz');
       });
     }

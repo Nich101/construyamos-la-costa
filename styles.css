@@ -1557,6 +1557,32 @@ body[data-theme="canelones"] .balneario-game-pill:hover {
   border-color: #16a34a;
 }
 
+.share-file-card-photo {
+  background: #f0fdfa;
+  border-color: #0d9488;
+}
+
+.share-card-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.game-btn-photo {
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0f766e;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.game-btn-photo:hover {
+  background: #0f766e;
+}
+
 .share-file-icon {
   font-size: 1.8rem;
   flex-shrink: 0;
@@ -1649,6 +1675,11 @@ body[data-theme="clean"] .share-file-card-whatsapp {
   border-color: #86efac;
 }
 
+body[data-theme="clean"] .share-file-card-photo {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
 body[data-theme="dark"] .share-file-card {
   background: #1e293b;
   border-color: #334155;
@@ -1658,6 +1689,11 @@ body[data-theme="dark"] .share-file-card {
 body[data-theme="dark"] .share-file-card-whatsapp {
   background: #064e3b;
   border-color: #059669;
+}
+
+body[data-theme="dark"] .share-file-card-photo {
+  background: #134e4a;
+  border-color: #14b8a6;
 }
 
 body[data-theme="dark"] .share-file-info h3 {

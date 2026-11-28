@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- Custom Gaming Styles -->
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body data-theme="clean">
 
@@ -210,53 +210,54 @@
     </div>
   </div>
 
-  <!-- Modal Compartir y Descargar Archivos de Mapa (WhatsApp / KML / KMZ) -->
+  <!-- Modal Compartir Mapa (Captura de Imagen JPG / WhatsApp / KML / KMZ) -->
   <div class="welcome-modal-backdrop" id="shareMapModal">
     <div class="welcome-modal-card share-map-card">
       <button class="welcome-modal-close" id="btnCloseShareModal" title="Cerrar ventana">✕</button>
       
-      <div class="welcome-modal-badge">📤 Descarga y WhatsApp</div>
+      <div class="welcome-modal-badge">📸 Captura y Archivos</div>
       <h2 class="welcome-modal-title">Compartir Mapa</h2>
-      <p class="welcome-modal-subtitle">Descargá los archivos del mapa para Google Earth o compartilos directamente por WhatsApp.</p>
+      <p class="welcome-modal-subtitle">Guardá una foto de lo que estás visualizando con todos los íconos agregados o descargá los archivos geoespaciales para Google Earth.</p>
 
       <div class="save-status-info" id="shareStatusInfo">
         <span>📍 Elementos listos en el mapa: <strong id="shareMarkersCount">0</strong></span>
       </div>
 
-      <!-- Opción 1: WhatsApp Directo -->
-      <div class="share-file-card share-file-card-whatsapp">
-        <div class="share-file-icon">💬</div>
+      <!-- Sección 1: Captura de Pantalla / Foto del Mapa -->
+      <div class="share-file-card share-file-card-photo">
+        <div class="share-file-icon">📸</div>
         <div class="share-file-info">
-          <h3>Compartir Archivo por WhatsApp</h3>
-          <p>Envía el archivo del mapa (KMZ de Google Earth) directamente a un chat o grupo de WhatsApp.</p>
+          <h3>Captura de Imagen del Mapa (Foto JPG)</h3>
+          <p>Genera una foto de la ventana del mapa actual con todos los stickers colocados para descargar o enviar por WhatsApp.</p>
+          <div class="share-card-btn-group">
+            <button id="btnSharePhotoWhatsApp" class="game-btn game-btn-whatsapp" title="Enviar foto del mapa directamente por WhatsApp">
+              💬 Enviar Foto por WhatsApp
+            </button>
+            <button id="btnDownloadScreenshot" class="game-btn game-btn-photo" title="Descargar imagen JPG del mapa">
+              📥 Descargar Foto JPG
+            </button>
+          </div>
         </div>
-        <button id="btnShareFileWhatsApp" class="game-btn game-btn-whatsapp" title="Enviar archivo KMZ por WhatsApp">
-          💬 Enviar por WhatsApp
-        </button>
       </div>
 
-      <!-- Opción 2: Descargar KMZ -->
+      <!-- Sección 2: Archivo KMZ / KML para Google Earth -->
       <div class="share-file-card">
-        <div class="share-file-icon">📦</div>
+        <div class="share-file-icon">🌍</div>
         <div class="share-file-info">
-          <h3>Descargar Archivo KMZ</h3>
-          <p>Paquete comprimido oficial de Google Earth con los elementos y referencias empaquetados.</p>
+          <h3>Archivos para Google Earth (KMZ / KML)</h3>
+          <p>Archivos geoespaciales con las coordenadas GPS exactas para abrir en Google Earth, QGIS o celular.</p>
+          <div class="share-card-btn-group">
+            <button id="btnShareFileWhatsApp" class="game-btn game-btn-whatsapp" title="Enviar archivo KMZ por WhatsApp">
+              💬 Enviar KMZ por WhatsApp
+            </button>
+            <button id="btnDownloadKMZ" class="game-btn game-btn-download" title="Descargar archivo KMZ comprimido">
+              📦 Descargar .kmz
+            </button>
+            <button id="btnDownloadKML" class="game-btn game-btn-download" title="Descargar archivo KML estándar">
+              📥 Descargar .kml
+            </button>
+          </div>
         </div>
-        <button id="btnDownloadKMZ" class="game-btn game-btn-download" title="Descargar archivo KMZ">
-          📦 Descargar .kmz
-        </button>
-      </div>
-
-      <!-- Opción 3: Descargar KML -->
-      <div class="share-file-card">
-        <div class="share-file-icon">🗺️</div>
-        <div class="share-file-info">
-          <h3>Descargar Archivo KML</h3>
-          <p>Formato estándar Keyhole Markup Language universal para abrir en QGIS, Google My Maps y GPS.</p>
-        </div>
-        <button id="btnDownloadKML" class="game-btn game-btn-download" title="Descargar archivo KML">
-          📥 Descargar .kml
-        </button>
       </div>
 
       <div class="welcome-modal-actions">
@@ -270,8 +271,9 @@
   <!-- Scripts -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="data/costa_layers.js?v=7"></script>
-  <script src="data/marker_catalog.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="data/costa_layers.js?v=8"></script>
+  <script src="data/marker_catalog.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
