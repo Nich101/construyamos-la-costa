@@ -900,22 +900,40 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomControls = document.querySelector('.leaflet-control-zoom');
     if (zoomControls) zoomControls.style.visibility = 'hidden';
 
+    // Expandir ligeramente las teselas (tiles) para evitar costuras/líneas subpixel al rasterizar con html2canvas
+    const tiles = mapEl.querySelectorAll('.leaflet-tile');
+    tiles.forEach(tile => {
+      tile.dataset.origW = tile.style.width;
+      tile.dataset.origH = tile.style.height;
+      const currentW = parseFloat(tile.style.width || 256);
+      const currentH = parseFloat(tile.style.height || 256);
+      tile.style.width = (currentW + 1.5) + 'px';
+      tile.style.height = (currentH + 1.5) + 'px';
+    });
+
     try {
       const canvas = await html2canvas(mapEl, {
         useCORS: true,
         allowTaint: false,
         logging: false,
-        scale: window.devicePixelRatio > 1 ? 1.5 : 1,
+        scale: 2, // Usar entero estricto (2x) para evitar redondeos subpixel que generan líneas
+        backgroundColor: '#05192d',
         ignoreElements: (element) => {
           return element.classList && element.classList.contains('leaflet-control-zoom');
         }
       });
-      if (zoomControls) zoomControls.style.visibility = '';
       return canvas;
     } catch (err) {
-      if (zoomControls) zoomControls.style.visibility = '';
       console.error('Error al capturar mapa con html2canvas:', err);
       throw err;
+    } finally {
+      if (zoomControls) zoomControls.style.visibility = '';
+      tiles.forEach(tile => {
+        tile.style.width = tile.dataset.origW || '';
+        tile.style.height = tile.dataset.origH || '';
+        delete tile.dataset.origW;
+        delete tile.dataset.origH;
+      });
     }
   }
 

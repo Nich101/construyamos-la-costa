@@ -480,13 +480,25 @@ body {
   flex: 1;
   height: 100%;
   position: relative;
-  background: #bae6fd;
+  background: #05192d;
 }
 
 #map {
   width: 100%;
   height: 100%;
   z-index: 1;
+  background: #05192d !important;
+}
+
+.leaflet-container {
+  background: #05192d !important;
+}
+
+/* Evitar líneas y costuras entre teselas (tiles) */
+.leaflet-tile {
+  outline: 1px solid transparent;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* ==============================================================
