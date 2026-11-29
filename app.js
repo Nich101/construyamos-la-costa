@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
     const filtered = MARKER_CATALOG.filter(m => {
-      const matchCat = (activeFilterCat === 'all' || m.categoria === activeFilterCat);
+      const matchCat = (activeFilterCat === 'all' || m.categoria === activeFilterCat || (Array.isArray(m.categorias) && m.categorias.includes(activeFilterCat)));
       const matchSearch = (!searchTerm || 
         m.titulo.toLowerCase().includes(searchTerm) || 
         m.badgeLabel.toLowerCase().includes(searchTerm) || 

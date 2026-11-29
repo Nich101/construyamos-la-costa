@@ -726,6 +726,107 @@ const MARKER_CATALOG = [
         <line x1="6" y1="26" x2="26" y2="6" stroke="#7f1d1d" stroke-width="3.5" stroke-linecap="round"/>
       </g>
     `
+  },
+  {
+    type: "sociedad_civil_organizada",
+    categoria: "conciencia",
+    categorias: ["conciencia"],
+    titulo: "Sociedad Civil Organizada / Colectivo Vecinal",
+    badgeLabel: "Sociedad Civil",
+    defaultSize: 50,
+    descripcion: "Asamblea de vecinos, comisión barrial, colectivo costero u organización ciudadana en defensa del territorio.",
+    svgContent: `
+      <g>
+        <!-- Tres personas unidas (colectivo / asamblea comunitaria) -->
+        <!-- Persona Izquierda (Turquesa) -->
+        <circle cx="8" cy="14" r="3.2" fill="#fde047" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M4 27v-5a4 4 0 0 1 8 0v5z" fill="#06b6d4" stroke="#1e293b" stroke-width="2"/>
+
+        <!-- Persona Derecha (Verde) -->
+        <circle cx="24" cy="14" r="3.2" fill="#fde047" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M20 27v-5a4 4 0 0 1 8 0v5z" fill="#10b981" stroke="#1e293b" stroke-width="2"/>
+
+        <!-- Persona Central destacada con brazos/manos en alto (Violeta) -->
+        <circle cx="16" cy="10" r="3.5" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+        <path d="M11 27v-7a5 5 0 0 1 10 0v7z" fill="#8b5cf6" stroke="#1e293b" stroke-width="2"/>
+        <!-- Brazos alzados de unión vecinal -->
+        <path d="M12 17L7 12M20 17l5-5" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="7" cy="12" r="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+        <circle cx="25" cy="12" r="1.5" fill="#fde047" stroke="#1e293b" stroke-width="1.2"/>
+
+        <!-- Megáfono lúdico de la voz comunitaria -->
+        <polygon points="12,5 17,3 17,8" fill="#f97316" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="9" y="4" width="3" height="3" rx="0.5" fill="#facc15" stroke="#1e293b" stroke-width="1.2"/>
+        <!-- Ondas de voz / participación -->
+        <path d="M19 3.5c1 1 1 2.5 0 3.5" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M21 2c2 2 2 5 0 7" stroke="#f97316" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </g>
+    `
+  },
+  {
+    type: "areneras_extraccion",
+    categoria: "conciencia",
+    categorias: ["conciencia", "naturaleza"],
+    titulo: "Arenera / Extracción de Arena",
+    badgeLabel: "Arenera",
+    defaultSize: 48,
+    descripcion: "Cantera y extracción de arena en cauces de arroyos, cuencas o cordón dunar costero.",
+    svgContent: `
+      <g>
+        <!-- Loma / Montículo de arena -->
+        <path d="M2 28c3-8 9-12 16-12 6 0 10 5 12 12z" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+        <path d="M6 28c2-4 5-7 10-7 4 0 7 3 9 7" stroke="#eab308" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Textura de arena -->
+        <circle cx="12" cy="22" r="1" fill="#ca8a04"/>
+        <circle cx="17" cy="20" r="1" fill="#ca8a04"/>
+        <circle cx="22" cy="24" r="1" fill="#ca8a04"/>
+        <!-- Máquina Retroexcavadora / Pala mecánica -->
+        <rect x="9" y="14" width="10" height="4" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.8"/>
+        <!-- Cabina excavadora -->
+        <path d="M10 14V8h6l3 6z" fill="#f59e0b" stroke="#1e293b" stroke-width="1.8"/>
+        <rect x="11" y="9" width="4" height="4" rx="0.5" fill="#bae6fd" stroke="#1e293b" stroke-width="1.2"/>
+        <!-- Brazo mecánico y pala -->
+        <path d="M18 10l5-4 4 6" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M27 12l2 4-4 1z" fill="#f59e0b" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Arena cayendo -->
+        <circle cx="26" cy="18" r="1" fill="#ca8a04"/>
+        <circle cx="28" cy="19" r="0.8" fill="#ca8a04"/>
+      </g>
+    `
+  },
+  {
+    type: "tala_monte_nativo",
+    categoria: "conciencia",
+    categorias: ["conciencia", "naturaleza"],
+    titulo: "Tala de Monte Nativo / Bosque Costero",
+    badgeLabel: "Tala de Monte",
+    defaultSize: 48,
+    descripcion: "Alerta ambiental por desmonte, tala indiscriminada de monte nativo o pérdida de vegetación psamófila costera.",
+    svgContent: `
+      <g>
+        <!-- Suelo costero -->
+        <path d="M3 27c5-2 11-1 16-2 5-1 8 1 10 2" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Tocón del árbol talado -->
+        <path d="M9 27l2-11h10l2 11z" fill="#b45309" stroke="#1e293b" stroke-width="2"/>
+        <!-- Corte superior con anillos del tronco -->
+        <ellipse cx="16" cy="16" rx="5" ry="2.2" fill="#fef3c7" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="16" cy="16" rx="2.5" ry="1" fill="none" stroke="#d97706" stroke-width="1"/>
+        <!-- Tronco caído al costado -->
+        <path d="M19 25l9-5" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+        <!-- Ramas taladas con hojas verdes caídas -->
+        <path d="M25 18c1-2 4-3 5-1-1 3-3 4-5 1z" fill="#86efac" stroke="#1e293b" stroke-width="1.5"/>
+        <path d="M22 22c2-2 4-1 5 1-2 2-4 1-5-1z" fill="#4ade80" stroke="#1e293b" stroke-width="1.5"/>
+        <!-- Hacha clavada en el tocón -->
+        <line x1="12" y1="6" x2="16" y2="15" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Hoja de metal del hacha -->
+        <path d="M11 6l-5 3 2 4 4-2z" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <line x1="6" y1="9" x2="8" y2="13" stroke="#94a3b8" stroke-width="1"/>
+        <!-- Señal de alerta / exclamación roja -->
+        <circle cx="25" cy="8" r="4.5" fill="#ef4444" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="25" y1="5.5" x2="25" y2="8.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="25" cy="10.5" r="0.9" fill="#ffffff"/>
+      </g>
+    `
   }
 ];
 
