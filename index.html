@@ -30,7 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   
   <!-- Custom Gaming Styles -->
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body data-theme="clean">
 
@@ -68,9 +68,14 @@
         </select>
       </div>
 
-      <!-- Botón Compartir Mapa (Web / KML / KMZ) -->
-      <button id="btnOpenShareModal" class="game-btn game-btn-share" title="Compartir mapa mediante enlace web interactivo o exportar en KML/KMZ">
+      <!-- Botón Compartir Mapa (Foto JPG / KML / KMZ) -->
+      <button id="btnOpenShareModal" class="game-btn game-btn-share" title="Compartir captura de pantalla del mapa o exportar en KML/KMZ">
         📤 Compartir mapa
+      </button>
+
+      <!-- Botón Compartir la App (Enlace directo) -->
+      <button id="btnShareApp" class="game-btn game-btn-share-app" title="Compartir esta web app con amigos, familia o vecinos">
+        📲 Compartir app
       </button>
 
       <!-- Botón de Sonido Gamificado -->
@@ -284,6 +289,23 @@
         </div>
       </div>
 
+      <!-- Sección 3: Compartir la Aplicación -->
+      <div class="share-file-card share-file-card-app">
+        <div class="share-file-icon">📲</div>
+        <div class="share-file-info">
+          <h3>Compartir esta App</h3>
+          <p>Invitá a vecinos, familias o niños a explorar y construir juntos la costa de Canelones desde el celular o la compu.</p>
+          <div class="share-card-btn-group">
+            <button id="btnShareAppWhatsApp" class="game-btn game-btn-whatsapp" title="Enviar enlace de la app por WhatsApp">
+              💬 Enviar App por WhatsApp
+            </button>
+            <button id="btnCopyAppLink" class="game-btn game-btn-copy-app" title="Copiar enlace de la web app">
+              🔗 Copiar Enlace
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="welcome-modal-actions">
         <button id="btnDoneShare" class="welcome-start-btn">
           Cerrar
@@ -296,8 +318,8 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="data/costa_layers.js?v=12"></script>
-  <script src="data/marker_catalog.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="data/costa_layers.js?v=13"></script>
+  <script src="data/marker_catalog.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

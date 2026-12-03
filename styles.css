@@ -689,10 +689,16 @@ body {
 .balnearios-bar-header {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  padding-right: 0.5rem;
+  gap: 0.45rem;
+  padding-right: 0.55rem;
   border-right: 2px solid #cbd5e1;
   flex-shrink: 0;
+}
+
+.balnearios-select-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 .balnearios-bar-label {
@@ -703,17 +709,36 @@ body {
   white-space: nowrap;
 }
 
-.balneario-mun-select {
+.balneario-mun-select,
+.balneario-beach-select {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.2rem 0.5rem;
+  padding: 0.25rem 0.55rem;
   border-radius: 12px;
   border: 2px solid var(--border-dark);
   background: #ffffff;
   color: #0f172a;
   cursor: pointer;
   outline: none;
+  max-width: 195px;
+  text-overflow: ellipsis;
+}
+
+.balneario-beach-select {
+  border-color: #0284c7;
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+@keyframes selectPulseHint {
+  0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.55); }
+  70% { box-shadow: 0 0 0 8px rgba(2, 132, 199, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+}
+
+.select-pulse-hint {
+  animation: selectPulseHint 0.9s ease-out 2;
 }
 
 .balnearios-pills-wrap {
@@ -980,9 +1005,22 @@ body[data-theme="dark"] .balneario-game-pill {
   color: #e2e8f0;
 }
 
-body[data-theme="dark"] .balneario-game-pill:hover {
+body[data-theme="dark"] .balneario-game-pill:hover,
+body[data-theme="dark"] .balneario-game-pill.active {
   background: #0284c7;
   color: #ffffff;
+}
+
+body[data-theme="dark"] .balneario-mun-select,
+body[data-theme="dark"] .balneario-beach-select {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
+}
+
+body[data-theme="dark"] .balneario-beach-select {
+  border-color: #38bdf8;
+  color: #bae6fd;
 }
 
 /* 3. TEMA ESTÉTICA SIMPLE Y CLARA (Inspirado en diseño minimalista, limpio y cristalino) */
@@ -1217,13 +1255,22 @@ body[data-theme="formal"] .balnearios-bar-header {
 }
 
 body[data-theme="clean"] .balneario-mun-select,
-body[data-theme="formal"] .balneario-mun-select {
+body[data-theme="formal"] .balneario-mun-select,
+body[data-theme="clean"] .balneario-beach-select,
+body[data-theme="formal"] .balneario-beach-select {
   border: 1px solid #d2d2d7;
   border-radius: 8px;
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 600;
   color: #1d1d1f;
   background: #ffffff;
+}
+
+body[data-theme="clean"] .balneario-beach-select,
+body[data-theme="formal"] .balneario-beach-select {
+  border-color: #0071e3;
+  background: #f0f7ff;
+  color: #005bb5;
 }
 
 body[data-theme="clean"] .mun-divider-badge,
@@ -1661,6 +1708,30 @@ body[data-theme="canelones"] .balneario-game-pill:hover {
   background: #0369a1;
 }
 
+.game-btn-share-app {
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0f766e;
+  font-weight: 700;
+}
+
+.game-btn-share-app:hover {
+  background: #0f766e;
+}
+
+.game-btn-copy-app {
+  background: #6366f1;
+  color: #ffffff;
+  border-color: #4f46e5;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.game-btn-copy-app:hover {
+  background: #4f46e5;
+}
+
 body[data-theme="clean"] .game-btn-share {
   background: #0071e3;
   color: #ffffff;
@@ -1669,6 +1740,26 @@ body[data-theme="clean"] .game-btn-share {
 
 body[data-theme="clean"] .game-btn-share:hover {
   background: #0077ed;
+}
+
+body[data-theme="clean"] .game-btn-share-app {
+  background: #0d9488;
+  color: #ffffff;
+  border: 1px solid #0d9488;
+}
+
+body[data-theme="clean"] .game-btn-share-app:hover {
+  background: #0f766e;
+}
+
+body[data-theme="clean"] .share-file-card-app {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+}
+
+body[data-theme="dark"] .share-file-card-app {
+  background: #1e1b4b;
+  border-color: #4338ca;
 }
 
 body[data-theme="clean"] .share-file-card {
@@ -1985,18 +2076,47 @@ body[data-theme="dark"] .welcome-step-content p {
     font-size: 0.75rem;
   }
 
-  /* Posición de la barra de balnearios en móvil */
+  /* Posición y diseño desplegable claro de la barra de balnearios en móvil */
   .game-balnearios-bar {
     bottom: 92px !important;
-    width: 92% !important;
+    width: 94% !important;
     max-width: 440px !important;
-    padding: 0.2rem 0.5rem !important;
-    border-radius: 10px !important;
+    padding: 0.35rem 0.45rem !important;
+    border-radius: 12px !important;
+    overflow: visible !important;
   }
 
-  .balneario-game-pill {
-    font-size: 0.68rem !important;
-    padding: 0.15rem 0.4rem !important;
+  .balnearios-bar-header {
+    width: 100% !important;
+    border-right: none !important;
+    padding-right: 0 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.4rem !important;
+  }
+
+  .balnearios-select-group {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .balnearios-bar-label {
+    display: none !important;
+  }
+
+  .balneario-mun-select,
+  .balneario-beach-select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 36px !important;
+    font-size: 0.78rem !important;
+    padding: 0.35rem 0.45rem !important;
+    border-radius: 9px !important;
+  }
+
+  /* En móvil ocultar los botones horizontales cortados y usar los dos desplegables claros */
+  .balnearios-pills-wrap {
+    display: none !important;
   }
 
   /* Cuando el dock está expandido, ocultar la barra de balnearios para evitar solapamientos */

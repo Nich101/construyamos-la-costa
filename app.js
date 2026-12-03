@@ -435,52 +435,94 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 8. Barra Inferior de Balnearios y Playas de Canelones agrupados por Municipio (41 balnearios)
+  // Coordenadas centradas con precisión sobre la franja costera real
   const MUNICIPIO_CENTERS = {
-    all: { lat: -34.77, lng: -55.70, zoom: 11 },
-    'La Floresta': { lat: -34.78, lng: -55.56, zoom: 13 },
-    'Atlántida': { lat: -34.783, lng: -55.75, zoom: 14 },
-    'Salinas': { lat: -34.80, lng: -55.81, zoom: 14 },
-    'Parque del Plata': { lat: -34.765, lng: -55.70, zoom: 14 },
-    'Ciudad de la Costa': { lat: -34.86, lng: -55.95, zoom: 13 },
-    'Paso Carrasco': { lat: -34.869, lng: -56.035, zoom: 14 },
-    'Playas del Río': { lat: -34.50, lng: -56.38, zoom: 12 }
+    all: { lat: -34.780, lng: -55.720, zoom: 11 },
+    'La Floresta': { lat: -34.780, lng: -55.550, zoom: 12 },
+    'Atlántida': { lat: -34.773, lng: -55.770, zoom: 13 },
+    'Salinas': { lat: -34.786, lng: -55.845, zoom: 13 },
+    'Parque del Plata': { lat: -34.763, lng: -55.706, zoom: 14 },
+    'Ciudad de la Costa': { lat: -34.843, lng: -55.965, zoom: 12 },
+    'Paso Carrasco': { lat: -34.862, lng: -56.042, zoom: 14 },
+    'Playas del Río': { lat: -34.470, lng: -56.300, zoom: 10 }
   };
 
   let activeMunicipioFilter = 'all';
+  let activeBalnearioName = '';
 
-  function renderBalneariosBar() {
+  function focusBalneario(b) {
+    if (!b) return;
+    activeBalnearioName = b.nombre;
+    map.setView([b.lat, b.lng], 15, { animate: true });
+    playPopSound(480, 0.06);
+    showToast(`Vista de ${b.nombre} (Mun. ${b.municipio})`, '📍');
+  }
+
+  function renderBalneariosBar(highlightBeachSelect = false) {
     const bar = document.getElementById('gameBalneariosBar');
     if (!bar) return;
     bar.innerHTML = '';
-
-    // Cabezal con selector de municipios
-    const header = document.createElement('div');
-    header.className = 'balnearios-bar-header';
-    header.innerHTML = `
-      <span class="balnearios-bar-label">🏛️ Municipio:</span>
-      <select id="selectMunicipio" class="balneario-mun-select" title="Filtrar y agrupar balnearios por municipio">
-        <option value="all" ${activeMunicipioFilter === 'all' ? 'selected' : ''}>Todos los Municipios (41)</option>
-        <option value="La Floresta" ${activeMunicipioFilter === 'La Floresta' ? 'selected' : ''}>🏛️ Mun. La Floresta (17)</option>
-        <option value="Atlántida" ${activeMunicipioFilter === 'Atlántida' ? 'selected' : ''}>🏛️ Mun. Atlántida (4)</option>
-        <option value="Salinas" ${activeMunicipioFilter === 'Salinas' ? 'selected' : ''}>🏛️ Mun. Salinas (5)</option>
-        <option value="Parque del Plata" ${activeMunicipioFilter === 'Parque del Plata' ? 'selected' : ''}>🏛️ Mun. Parque del Plata (2)</option>
-        <option value="Ciudad de la Costa" ${activeMunicipioFilter === 'Ciudad de la Costa' ? 'selected' : ''}>🏛️ Mun. Ciudad de la Costa (8)</option>
-        <option value="Paso Carrasco" ${activeMunicipioFilter === 'Paso Carrasco' ? 'selected' : ''}>🏛️ Mun. Paso Carrasco (1)</option>
-        <option value="Playas del Río" ${activeMunicipioFilter === 'Playas del Río' ? 'selected' : ''}>🌊 Playas del Río (4)</option>
-      </select>
-    `;
-    bar.appendChild(header);
-
-    // Contenedor desplazable de botones de balnearios
-    const pillsWrap = document.createElement('div');
-    pillsWrap.className = 'balnearios-pills-wrap';
-    pillsWrap.id = 'balneariosPillsWrap';
 
     const listToRender = COSTA_LAYERS.balnearios.filter(b => {
       if (activeMunicipioFilter === 'all') return true;
       if (activeMunicipioFilter === 'Playas del Río') return b.zona === 'Playas del Río';
       return b.municipio === activeMunicipioFilter;
     });
+
+    // Construir opciones del desplegable de Playas / Balnearios (agrupadas por municipio si está en "Todos")
+    let beachOptionsHTML = `<option value="" ${!activeBalnearioName ? 'selected' : ''}>🏖️ Elegir playa (${listToRender.length})...</option>`;
+    if (activeMunicipioFilter === 'all') {
+      const grouped = {};
+      listToRender.forEach(b => {
+        const grp = b.zona === 'Playas del Río' ? `Playas del Río · ${b.municipio}` : `Mun. ${b.municipio}`;
+        if (!grouped[grp]) grouped[grp] = [];
+        grouped[grp].push(b);
+      });
+      Object.entries(grouped).forEach(([grpLabel, items]) => {
+        beachOptionsHTML += `<optgroup label="${grpLabel}">`;
+        items.forEach(b => {
+          const sel = activeBalnearioName === b.nombre ? 'selected' : '';
+          beachOptionsHTML += `<option value="${b.nombre}" ${sel}>${b.nombre}</option>`;
+        });
+        beachOptionsHTML += `</optgroup>`;
+      });
+    } else {
+      listToRender.forEach(b => {
+        const sel = activeBalnearioName === b.nombre ? 'selected' : '';
+        beachOptionsHTML += `<option value="${b.nombre}" ${sel}>🏖️ ${b.nombre}</option>`;
+      });
+    }
+
+    // Cabezal con los dos desplegables claros: Municipio -> Playa / Balneario
+    const header = document.createElement('div');
+    header.className = 'balnearios-bar-header';
+    header.innerHTML = `
+      <div class="balnearios-select-group">
+        <span class="balnearios-bar-label">🏛️ Municipio:</span>
+        <select id="selectMunicipio" class="balneario-mun-select" aria-label="Elegir municipio" title="Filtrar balnearios por municipio">
+          <option value="all" ${activeMunicipioFilter === 'all' ? 'selected' : ''}>🏛️ Todos (41)</option>
+          <option value="La Floresta" ${activeMunicipioFilter === 'La Floresta' ? 'selected' : ''}>🏛️ La Floresta (17)</option>
+          <option value="Atlántida" ${activeMunicipioFilter === 'Atlántida' ? 'selected' : ''}>🏛️ Atlántida (4)</option>
+          <option value="Salinas" ${activeMunicipioFilter === 'Salinas' ? 'selected' : ''}>🏛️ Salinas (5)</option>
+          <option value="Parque del Plata" ${activeMunicipioFilter === 'Parque del Plata' ? 'selected' : ''}>🏛️ Parque del Plata (2)</option>
+          <option value="Ciudad de la Costa" ${activeMunicipioFilter === 'Ciudad de la Costa' ? 'selected' : ''}>🏛️ Ciudad de la Costa (8)</option>
+          <option value="Paso Carrasco" ${activeMunicipioFilter === 'Paso Carrasco' ? 'selected' : ''}>🏛️ Paso Carrasco (1)</option>
+          <option value="Playas del Río" ${activeMunicipioFilter === 'Playas del Río' ? 'selected' : ''}>🌊 Playas del Río (4)</option>
+        </select>
+      </div>
+      <div class="balnearios-select-group">
+        <span class="balnearios-bar-label">🏖️ Playa:</span>
+        <select id="selectBalneario" class="balneario-beach-select ${highlightBeachSelect ? 'select-pulse-hint' : ''}" aria-label="Elegir playa o balneario" title="Elegí el balneario o playa para volar en el mapa">
+          ${beachOptionsHTML}
+        </select>
+      </div>
+    `;
+    bar.appendChild(header);
+
+    // Contenedor de botones rápidos (visible en pantallas de escritorio amplias)
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'balnearios-pills-wrap';
+    pillsWrap.id = 'balneariosPillsWrap';
 
     let lastMunicipio = '';
     listToRender.forEach(b => {
@@ -493,13 +535,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const pill = document.createElement('button');
-      pill.className = 'balneario-game-pill';
+      pill.className = `balneario-game-pill ${activeBalnearioName === b.nombre ? 'active' : ''}`;
       pill.textContent = b.nombre;
       pill.title = `${b.nombre} (${b.km}) · Mun. ${b.municipio} - ${b.desc}`;
       pill.addEventListener('click', () => {
-        map.setView([b.lat, b.lng], 15, { animate: true });
-        playPopSound(480, 0.06);
-        showToast(`Vista de ${b.nombre} (Mun. ${b.municipio})`, '📍');
+        focusBalneario(b);
+        const selBeach = document.getElementById('selectBalneario');
+        if (selBeach) selBeach.value = b.nombre;
+        pillsWrap.querySelectorAll('.balneario-game-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
       });
       pillsWrap.appendChild(pill);
     });
@@ -510,12 +554,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (selMun) {
       selMun.addEventListener('change', (e) => {
         activeMunicipioFilter = e.target.value;
+        activeBalnearioName = '';
         playPopSound(520, 0.05);
-        renderBalneariosBar();
+        renderBalneariosBar(true);
         if (MUNICIPIO_CENTERS[activeMunicipioFilter]) {
           const c = MUNICIPIO_CENTERS[activeMunicipioFilter];
           map.setView([c.lat, c.lng], c.zoom, { animate: true });
-          showToast(`Municipio: ${activeMunicipioFilter === 'all' ? 'Todos los Balnearios' : activeMunicipioFilter}`, '🏛️');
+          showToast(`Municipio: ${activeMunicipioFilter === 'all' ? 'Todos los Balnearios' : activeMunicipioFilter} · Elegí una playa`, '🏛️');
+        }
+      });
+    }
+
+    const selBeach = document.getElementById('selectBalneario');
+    if (selBeach) {
+      selBeach.addEventListener('change', (e) => {
+        const chosenName = e.target.value;
+        if (!chosenName) return;
+        const found = COSTA_LAYERS.balnearios.find(b => b.nombre === chosenName);
+        if (found) {
+          focusBalneario(found);
+          pillsWrap.querySelectorAll('.balneario-game-pill').forEach(p => {
+            p.classList.toggle('active', p.textContent === found.nombre);
+          });
         }
       });
     }
@@ -1033,9 +1093,55 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Archivo descargado: adjuntalo en tu chat de WhatsApp', '💬');
   }
 
+  // 20. Compartir la Web App (Enlace directo vía Web Share API, WhatsApp o Portapapeles)
+  const APP_PUBLIC_URL = 'https://nich101.github.io/construyamos-la-costa/';
+  const APP_SHARE_TITLE = 'Construyamos la Costa · Canelones entre arroyos';
+  const APP_SHARE_TEXT = '🏖️ ¡Te comparto Construyamos la Costa! Una app interactiva y lúdica para explorar y diseñar los balnearios y playas de Canelones (ideal para planificar en comunidad o jugar con niños).';
+
+  async function shareWebApp() {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: APP_SHARE_TITLE,
+          text: APP_SHARE_TEXT,
+          url: APP_PUBLIC_URL
+        });
+        playPopSound(720, 0.08);
+        showToast('¡Gracias por compartir Construyamos la Costa!', '📲');
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+    copyAppLink();
+  }
+
+  function shareAppViaWhatsApp() {
+    const msg = encodeURIComponent(`${APP_SHARE_TEXT}\n👉 ${APP_PUBLIC_URL}`);
+    window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+    playPopSound(720, 0.08);
+    showToast('Abriendo WhatsApp para compartir la app...', '💬');
+  }
+
+  function copyAppLink() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(APP_PUBLIC_URL).then(() => {
+        playPopSound(720, 0.08);
+        showToast('Enlace de la app copiado al portapapeles', '🔗');
+      }).catch(() => {
+        fallbackCopy(APP_PUBLIC_URL);
+        showToast('Enlace de la app copiado al portapapeles', '🔗');
+      });
+    } else {
+      fallbackCopy(APP_PUBLIC_URL);
+      showToast('Enlace de la app copiado al portapapeles', '🔗');
+    }
+  }
+
   function setupShareModal() {
     const modal = document.getElementById('shareMapModal');
     const btnOpen = document.getElementById('btnOpenShareModal');
+    const btnShareApp = document.getElementById('btnShareApp');
     const btnClose = document.getElementById('btnCloseShareModal');
     const btnDone = document.getElementById('btnDoneShare');
     const btnSharePhotoWhatsApp = document.getElementById('btnSharePhotoWhatsApp');
@@ -1043,6 +1149,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnShareFileWhatsApp = document.getElementById('btnShareFileWhatsApp');
     const btnKMZ = document.getElementById('btnDownloadKMZ');
     const btnKML = document.getElementById('btnDownloadKML');
+    const btnShareAppWhatsApp = document.getElementById('btnShareAppWhatsApp');
+    const btnCopyAppLink = document.getElementById('btnCopyAppLink');
     const countEl = document.getElementById('shareMarkersCount');
 
     function openModal() {
@@ -1057,6 +1165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnOpen) btnOpen.addEventListener('click', openModal);
+    if (btnShareApp) btnShareApp.addEventListener('click', shareWebApp);
     if (btnClose) btnClose.addEventListener('click', closeModal);
     if (btnDone) btnDone.addEventListener('click', closeModal);
 
@@ -1076,6 +1185,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnKMZ) btnKMZ.addEventListener('click', exportKMZ);
     if (btnKML) btnKML.addEventListener('click', exportKML);
+    if (btnShareAppWhatsApp) btnShareAppWhatsApp.addEventListener('click', shareAppViaWhatsApp);
+    if (btnCopyAppLink) btnCopyAppLink.addEventListener('click', copyAppLink);
 
     if (modal) {
       modal.addEventListener('click', (e) => {
